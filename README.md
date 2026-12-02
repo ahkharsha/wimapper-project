@@ -1,106 +1,86 @@
 # WiMapper: A Lightweight Kernel-Based Framework for Rogue Access Point Detection on Edge Devices
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![DOI](https://img.shields.io/badge/DOI-10.1109%2FACCESS.2026.3682631-blue)](https://doi.org/10.1109/ACCESS.2026.3682631)
+[![Status](https://img.shields.io/badge/Published-IEEE%20Access%202026-success)](https://doi.org/10.1109/ACCESS.2026.3682631)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![Framework](https://img.shields.io/badge/Framework-PyTorch%20%7C%20Scikit--Learn-orange)](https://scikit-learn.org/)
-[![Status](https://img.shields.io/badge/Status-Submitted%20to%20IEEE-success)]()
 
-> **Official Code Repository**
+Official reproducibility repository for **WiMapper** (*IEEE Access*, 2026).
 
-**WiMapper** is a hybrid detection framework engineered for **Resource-Constrained Edge Devices (RCEDs)**. It bridges the gap between computationally expensive Deep Learning models and lightweight but inaccurate linear filters. By utilizing a **One-Class Support Vector Machine (OC-SVM)** with higher-order statistical feature extraction (Kurtosis, Skewness), WiMapper detects "Evil Twin" and "Signal Cloning" attacks in real-time within a **190 KB memory footprint**.
+**WiMapper** is a hybrid rogue access point ("Evil Twin" and "Signal Cloning") detection framework engineered for resource-constrained edge devices. Combining a deterministic $O(1)$ whitelist (Track A) with an RBF One-Class Support Vector Machine (Track B) over higher-order signal statistics (kurtosis and skewness), WiMapper operates within a sub-200 KB memory footprint (188.5 KB / 190 KB envelope).
 
 ---
 
-## 📖 Table of Contents
-- [Abstract](#-abstract)
-- [Key Contributions](#-key-contributions)
-- [System Architecture](#-system-architecture)
-- [Getting Started](#-getting-started)
-- [Performance Benchmarks](#-performance-benchmarks)
-- [Reproducibility](#-reproducibility)
-- [Citation](#-citation)
-- [License](#-license)
-
----
-
-## 📝 Abstract
-Public wireless networks are critical urban infrastructure yet remain vulnerable to identity-based exploits. Existing defenses rely on expensive WIPS infrastructure or heavy Deep Learning models unsuited for edge sensors. This study presents **WiMapper**, a detection framework for devices with <320 KB SRAM.
-
-The architecture employs a two-stage hybrid approach:
-1.  **Track A:** Deterministic whitelist for immediate threat filtering.
-2.  **Track B:** OC-SVM with RBF kernel to analyze signal integrity via non-Gaussian statistical anomalies.
-
-Extensive simulations using the **HCXY dataset** and field validation demonstrate that WiMapper achieves a **Pareto-optimal balance**, attaining a mean **F1-Score of 0.827** with **0.25 ms latency**, significantly outperforming Isolation Forest and Autoencoder baselines.
-
----
-
-## 🌟 Key Contributions
+## Key Contributions
 
 | Feature | Description |
 | :--- | :--- |
-| **Edge-Native Design** | Optimized for microcontrollers (MCUs) with < **320 KB SRAM**. |
-| **Hybrid Engine** | Combines $O(1)$ deterministic checks with $O(N_{SV})$ kernel inference for efficiency. |
-| **Statistical Fingerprinting** | Uses **Kurtosis** and **Skewness** to detect impulsive noise artifacts from packet injection. |
-| **Fail-Closed Security** | Adopts a strict "Admit-then-Verify" protocol to reject unknown environments. |
-| **Reproducible** | Full pipeline included: Data download, Injection protocols, Training, and Evaluation. |
+| **Edge-Native Footprint** | Fits comfortably within < 320 KB SRAM targets on microcontrollers such as ESP32 |
+| **Two-Track Hybrid Engine** | Combines deterministic $O(1)$ whitelist filtering with $O(N_{SV})$ RBF OC-SVM scoring |
+| **Statistical Fingerprinting** | Uses higher-order statistical moments (kurtosis, skewness) to capture non-Gaussian injection artifacts |
+| **Fail-Closed Verification** | Rejects unknown shifted RF distributions cleanly instead of silent misclassification |
+| **End-to-End Reproducibility** | `WiMapper_Reproducibility.ipynb` covers data download, anomaly injection, CV evaluation, and baseline comparisons |
 
 ---
 
-## 🏗 System Architecture
+## Repository Contents
 
-The WiMapper pipeline consists of four logical zones, moving from raw RF signal acquisition to the final security verdict.
-
-*(Note: Replace the path below with your actual architecture diagram path if available)*
-![System Architecture](results/images-5/architecture_diagram.png)
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-* Python 3.8+
-* Jupyter Notebook / Google Colab
-
-### Installation
-1.  Clone the repository:
-    ```bash
-    git clone [https://github.com/ahkharsha/wimapper-project.git](https://github.com/ahkharsha/wimapper-project.git)
-    cd wimapper-project
-    ```
-
-2.  Install dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-### Running the Experiment
-Open `WiMapper_Reproducibility.ipynb` in Jupyter Lab or VS Code.
-* **Run All Cells:** The notebook is self-contained. It will automatically download the dataset, inject synthetic anomalies, train the models, and generate all figures.
+- `WiMapper_Reproducibility.ipynb` - Self-contained 45-cell reproducibility notebook (HCXY acquisition, feature engineering, tuning, k-fold CV, and baseline tables)
+- `wimapper_reproducibility_artifacts.zip` - Pre-packaged reproducibility artifacts
+- `requirements.txt` - Python dependencies used by the notebook
+- `LICENSE` - MIT License
 
 ---
 
-## 📊 Performance Benchmarks
+## Getting Started
 
-WiMapper occupies the **Pareto Frontier**, offering the best trade-off between diagnostic accuracy and computational resource consumption.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/ahkharsha/wimapper-project.git
+   cd wimapper-project
+   ```
 
-| Architecture | Complexity | Inference Latency | Memory Footprint | Mean F1-Score |
-| :--- | :--- | :--- | :--- | :--- |
-| **WiMapper (Proposed)** | **Low ($O(N_{SV})$)** | **0.25 ms** | **190 KB** | **0.827** |
-| Hybrid (Isolation Forest) | Medium | 4.27 ms | 1050 KB | 0.803 |
-| Hybrid (GMM) | Low | 0.27 ms | 5 KB | 0.763 |
-| Hybrid (Autoencoder) | High ($O(N^2)$) | 0.09 ms* | 8 KB | 0.746 |
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-*> Note: Autoencoder latency scales poorly on non-vectorized MCU hardware.*
+3. Open and run `WiMapper_Reproducibility.ipynb` (cells 1 through 45) in JupyterLab, VS Code, or Google Colab.
 
+---
 
------
+## Verified Benchmark Results (`WiMapper_Reproducibility.ipynb`, Cell 22)
 
-## 📜 License
+Evaluated over 450,194 samples using cross-validation:
 
-This project is open-source and available under the [MIT License](https://github.com/ahkharsha/wimapper-project/blob/main/LICENSE).
+| Hybrid Architecture | Accuracy | Precision | Recall | Mean F1-Score | MCC | ROC-AUC |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **WiMapper (Proposed)** | **0.985 [0.984, 0.985]** | 0.854 [0.844, 0.864] | **0.802 [0.795, 0.811]** | **0.827 [0.823, 0.831]** | **0.820 [0.815, 0.824]** | **0.956 [0.954, 0.958]** |
+| Hybrid (Isolation Forest) | 0.984 [0.984, 0.985] | 0.924 [0.910, 0.939] | 0.709 [0.706, 0.714] | 0.802 [0.797, 0.807] | 0.802 [0.796, 0.808] | 0.942 [0.939, 0.944] |
+| Hybrid (Autoencoder) | 0.980 [0.978, 0.983] | 0.835 [0.768, 0.900] | 0.742 [0.710, 0.783] | 0.778 [0.759, 0.798] | 0.774 [0.751, 0.796] | 0.917 [0.888, 0.943] |
+| Hybrid (GMM) | 0.978 [0.969, 0.985] | 0.851 [0.717, 0.944] | 0.715 [0.703, 0.731] | 0.763 [0.701, 0.806] | 0.763 [0.697, 0.808] | 0.937 [0.934, 0.939] |
 
------
+Edge latency / footprint comparison from the IEEE Access benchmark:
+- **WiMapper (Proposed):** 190 KB simulation model envelope / 188.5 KB deployed ESP32 footprint, 0.25 ms simulation inference latency (19.79 ms on-device ESP32 latency).
 
-**Corresponding Author:** Kumaran K (kumaran.k@vit.ac.in)
+---
 
+## Citation
+
+```bibtex
+@article{kumar2026wimapper,
+  title={WiMapper: A Lightweight Kernel-Based Framework for Rogue Access Point Detection on Edge Devices},
+  author={A. Harsha Kumar and S. Krithick and K. Kumaran and G. Saranya and Abishek Devadoss and R. Sacheev Krishanu and Preethika Ranganathan},
+  journal={IEEE Access},
+  year={2026},
+  doi={10.1109/ACCESS.2026.3682631}
+}
 ```
+
+**First Author:** A Harsha Kumar (`ahkharsha@gmail.com`) | **Corresponding Author:** Kumaran K (`kumaran.k@vit.ac.in`)
+
+---
+
+## License
+
+This project is released under the [MIT License](./LICENSE).
